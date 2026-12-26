@@ -1,6 +1,8 @@
 # IDANN | Injury Description Analysis Neural Network
 
-[Try the live demo](https://maniiib-idann.hf.space/) · [Hugging Face Space](https://huggingface.co/spaces/Maniiib/IDANN) · [Training notebook](notebooks/injury_coder.ipynb) · [Results and error analysis](docs/SPEC.md)
+[**Try IDANN live**](https://maniiib-idann.hf.space/) · [Hugging Face Space](https://huggingface.co/spaces/Maniiib/IDANN) · [Training notebook](notebooks/injury_coder.ipynb) · [Results and error analysis](docs/SPEC.md)
+
+## What does IDANN classify?
 
 A machine operator clears a jam and catches a hand between two rollers. How should a safety analyst code the event? IDANN reads an English incident report and suggests one of seven **Occupational Injury and Illness Classification System (OIICS) event divisions** for a human reviewer.
 
@@ -8,18 +10,124 @@ Try **Machine rollers** to see a suggested division. Expand **Other category sco
 
 ![IDANN classifies a machine incident, expands six alternatives and flags a vague report for human review](docs/demo.gif)
 
+## Dataset and labels
+
+The [OSHA Severe Injury Reports](https://www.osha.gov/severe-injury-reports) snapshot covers January 2015 through December 2025. Each example pairs a written incident description (`Final Narrative`) with the first digit of its `Event` code. That digit identifies **how the injury happened**. For example, a broken wrist could result from a fall or from contact with machinery. The narrative helps distinguish the two.
+
+Of 106,827 reports, [data preparation](src/injury_coder/prepare_data.py) excluded 832 nonclassifiable reports and 51 duplicate copies, leaving **105,944 reports**. The split follows the incident date.
+
+| Split | Years | Reports |
+| --- | --- | ---: |
+| Training | 2015 to 2022 | 78,525 |
+| Validation | 2023 | 8,887 |
+| Historical test, used during development | 2024 to 2025 | 18,532 |
+
+The model uses labels 0 through 6 for OIICS divisions 1 through 7. The examples below are illustrative.
+
+| Label | Event division | Training reports | Example |
+| ---: | --- | ---: | --- |
+| 0 | Violence and other injuries by persons or animals | 1,896 | A dog bites a delivery driver. |
+| 1 | Transportation incidents | 6,927 | A delivery truck collides with another vehicle. |
+| 2 | Fires and explosions | 1,379 | A gas tank explodes. |
+| 3 | Falls, slips, trips | 24,126 | A worker falls from a ladder. |
+| 4 | Exposure to harmful substances or environments | 6,467 | A cleaner inhales ammonia fumes. |
+| 5 | Contact with objects and equipment | 36,394 | A roller traps an operator's hand. |
+| 6 | Overexertion and bodily reaction | 1,336 | A mechanic strains a shoulder lifting a motor. |
+
+### Class imbalance
+
+Equipment contact appears over 27 times as often as overexertion in training. I gave rarer classes more weight during training and reported **macro-F1** alongside accuracy. Macro-F1 averages the seven class F1 scores equally, so a poor result on a rare class is easier to spot.
+
+## Model architecture
+
+The exported TensorFlow/Keras model accepts raw English text. It contains the same standardization and vectorization steps used during training. The CNN learns patterns in nearby words and combines them into a single prediction for the report.
+
+<details>
+<summary>View the CNN layers in order</summary>
+
+| Stage | Configuration |
+| --- | --- |
+| TextVectorization | Up to 20,000 vocabulary entries, 100 tokens per report |
+| Embedding | 20 values per token |
+| Conv1D block 1 | 256 filters, width 5, ReLU, dropout 0.5, max pooling of size 2 |
+| Conv1D block 2 | 128 filters, width 5, ReLU, dropout 0.5, max pooling of size 2 |
+| Conv1D block 3 | 128 filters, width 5, ReLU, dropout 0.5 |
+| GlobalAveragePooling1D | Average each channel across the sequence |
+| Dense | 64 units, ReLU, dropout 0.5 |
+| Output | 7 units, softmax |
+
+</details>
+
+## Why use a baseline?
+
+I wanted to know whether the CNN could beat a simpler classifier that uses individual words and two-word phrases. That comparison model is the **baseline**.
+
+For example, *fell from* and *caught between* can help distinguish a fall from equipment contact. **TF-IDF** gives words and phrases numerical weights based on how often they occur in a report and how common they are across training reports. **Logistic regression** learns how strongly each feature supports each category.
+
+| | Baseline | IDANN |
+| --- | --- | --- |
+| Text representation | Up to 50,000 word and word-pair features | Learned embeddings for a vocabulary of up to 20,000 entries |
+| Classifier | Logistic regression | 1D convolutional neural network |
+| Class weights | Balanced by class frequency | Training count divided by class count |
+
 ## How well did it work?
 
-Both models used the same 78,525 training reports from 2015 to 2022 and the same 8,887 validation reports from 2023. Macro-F1 gives each division equal weight. It matters here because contact with objects and equipment accounts for 4,049 validation reports, while overexertion accounts for 118.
+Both models trained on the same reports. Each validation score includes all 8,887 reports from 2023, even when the app would flag a prediction for review.
 
 | Model | Validation accuracy | Macro-F1 |
 | --- | ---: | ---: |
 | [TF-IDF + balanced logistic regression](results/baseline_validation.json) | **93.46%** | **0.9012** |
 | [Exported TensorFlow CNN](results/cnn_validation.json) | 91.22% | 0.8579 |
 
-The baseline performed better overall and on every division by F1. The demo runs the CNN to show how one saved Keras model handles raw text, vectorization and classification. For an accuracy-first pilot, I would start with the baseline and evaluate both models on new reports.
+The baseline performed better overall and on every division by F1. Recurring phrases may explain some of the baseline's advantage, though this comparison alone cannot establish why it won. The demo runs the CNN to show how one saved Keras model handles raw text, vectorization and classification. For an accuracy-first pilot, I would start with the baseline and evaluate both models on new reports.
 
 **Evaluation limit.** The 18,532 reports from 2024 and 2025 influenced architecture and hyperparameter choices. They are part of development history. An independent final score requires fresh, untouched data.
+
+## Repository structure
+
+<details>
+<summary>Explore all 19 files and what they do</summary>
+
+### Training and data preparation
+
+| File | Purpose |
+| --- | --- |
+| [notebooks/injury_coder.ipynb](notebooks/injury_coder.ipynb) | Builds the text pipeline, trains and evaluates the CNN, and exports the model. |
+| [src/injury_coder/prepare_data.py](src/injury_coder/prepare_data.py) | Cleans reports, removes duplicates, maps labels and splits the data by year. |
+| [src/injury_coder/baseline.py](src/injury_coder/baseline.py) | Fits TF-IDF and logistic regression and saves validation results. |
+| [src/injury_coder/__init__.py](src/injury_coder/__init__.py) | Marks the directory as a Python package. |
+
+### Demo
+
+| File | Purpose |
+| --- | --- |
+| [app/app.py](app/app.py) | Loads the model, checks inputs and displays predictions in Gradio. |
+| [app/style.css](app/style.css) | Styles the desktop and mobile layouts. |
+| [app/idann.svg](app/idann.svg) | Provides the application banner. |
+| [app/label_map.json](app/label_map.json) | Maps model indices to OIICS divisions and names. |
+| [app/requirements.txt](app/requirements.txt) | Lists dependencies for the local demo. |
+| [Open IDANN.cmd](Open%20IDANN.cmd) | Starts or reopens the demo on Windows. |
+
+### Results and tests
+
+| File | Purpose |
+| --- | --- |
+| [results/cnn_validation.json](results/cnn_validation.json) | Records the exported model's hash, per-class scores and confusion matrix. |
+| [results/baseline_validation.json](results/baseline_validation.json) | Records baseline metrics, the confusion matrix and influential terms by class. |
+| [tests/test_data.py](tests/test_data.py) | Checks split sizes, years, duplicate or empty reports and label mappings. |
+
+### Documentation and setup
+
+| File | Purpose |
+| --- | --- |
+| [README.md](README.md) | Introduces the project and explains how to run it. |
+| [docs/SPEC.md](docs/SPEC.md) | Documents the data snapshot, model settings and errors on real validation reports. |
+| [docs/demo.gif](docs/demo.gif) | Shows a prediction, the alternative scores and the review warning. |
+| [requirements.txt](requirements.txt) | Includes demo dependencies and adds training, evaluation and notebook tools. |
+| [.gitignore](.gitignore) | Excludes datasets, model binaries, local environments and logs from Git. |
+| [LICENSE](LICENSE) | Contains the MIT license for the code. |
+
+</details>
 
 ## Run the demo locally
 
