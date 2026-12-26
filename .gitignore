@@ -1,0 +1,24 @@
+# Data is downloaded manually from osha.gov (see README) and never committed
+data/
+
+# Models and training artefacts (the final exported model is published separately)
+models/
+logs/
+*.keras
+*.h5
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Standalone upload copy for Hugging Face Spaces
+/IDANN-Space/

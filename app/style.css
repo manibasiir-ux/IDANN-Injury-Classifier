@@ -1,0 +1,56 @@
+body, body.dark, .gradio-container {background:#f8fafc!important}
+.gradio-container {max-width:1080px!important;margin:auto;padding:clamp(10px,1.5vw,20px)!important;
+  --body-text-color:#0f172a;--body-text-color-subdued:#536179;--layout-gap:18px}
+#banner svg {display:block;width:100%;height:auto}
+#workspace {gap:20px;align-items:stretch}
+#workspace .panel {background:white;border:1px solid #e0e5ef;border-radius:20px;padding:clamp(18px,2.4vw,28px);
+  box-shadow:0 6px 22px #17255408;gap:16px;color:#0f172a}
+.panel h2 {font-size:22px;letter-spacing:-.6px;font-weight:700;color:#0f172a;margin:0 0 5px}
+.panel p,.caption,.footnote,.standby span {color:#536179;font-size:14px;line-height:1.55;margin:0}
+#report textarea {font:inherit;font-size:16px;line-height:1.55;padding:15px;
+  color:#0f172a;background:#fbfcff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:none}
+#report textarea::placeholder {color:#64748b}
+#report textarea:focus,#workspace button:focus-visible {outline:3px solid #d6c6ff;outline-offset:2px;border-color:#7645df}
+#actions,#samples {gap:9px}
+#workspace button {border-radius:11px;font-weight:600;box-shadow:none;transition:background .15s}
+#actions button {height:46px;font-size:15px}
+#analyze {background:#6936ce;color:white;border:1px solid #6936ce}
+#analyze:hover {background:#5124aa}
+#clear {background:white;border:1px solid #d8deea;color:#334155}
+#clear:hover {background:#f1f5f9}
+.caption {font-weight:600;margin-top:3px}
+#samples button {flex:0 1 auto!important;white-space:nowrap;font-size:13px;
+  background:#f6f3ff;border:1px solid #e6deff;color:#5928ac;padding:8px 11px;border-radius:24px}
+#samples button:hover {background:#e8dfff}
+.standby {display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  gap:10px;padding:32px 18px;min-height:256px;background:#faf9ff;border:1px dashed #dcd4f8;border-radius:14px}
+.standby strong {font-size:17px;color:#26324b}
+.standby span {max-width:290px}
+.score {display:flex;gap:14px;justify-content:space-between;margin:6px 0 12px;color:#0f172a;
+  font-size:17px;line-height:1.35}
+.score b {font-variant-numeric:tabular-nums;color:#6332c5}
+.score.winner {flex-direction:column;gap:8px;padding:20px;background:#f6f3ff;border-radius:14px;font-size:20px}
+.score.winner b {font-size:32px;letter-spacing:-1px}
+.other-scores summary {cursor:pointer;color:#5928ac;font-weight:600;padding:12px 0;display:list-item;list-style:revert}
+.other-scores summary:focus-visible {outline:2px solid #7645df;border-radius:4px}
+.other-scores .score {margin:0;padding:10px 0;border-top:1px solid #e6deff;font-size:14px}
+.notice {background:#f3efff;color:#432484;line-height:1.55;font-size:14px;padding:14px 16px;
+  border-radius:12px;margin-bottom:8px}
+.footnote {display:flex;gap:14px;align-items:baseline;padding:4px 6px}
+.footnote strong {white-space:nowrap;color:#38445a}
+@media(max-width:700px){
+  #workspace {gap:12px}
+  #workspace .panel {min-width:0!important;flex-basis:100%!important}
+  .footnote {display:block}
+  .footnote strong {display:block;margin-bottom:4px}
+  .standby {min-height:155px;padding:16px}
+  #banner svg {display:none}
+  #banner:before {display:block;content:"IDANN";color:#c4b5fd;background:#0f172a;
+    padding:16px 20px 2px;border-radius:14px 14px 0 0;font-size:26px;font-weight:800;letter-spacing:2px}
+  #banner:after {display:block;content:"Injury Description Analysis Neural Network";font-size:14px;
+    background:#0f172a;color:#fff;padding:0 20px 16px;border-radius:0 0 14px 14px}
+}
+
+#report, #report label, #report .input-container {background:transparent!important;border-radius:12px}
+#report {color-scheme:light;--block-background-fill:#fbfcff;--input-background-fill:#fbfcff}
+#report textarea::selection {background:#ded3ff;color:#261250}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 184" width="960" height="184" role="img" aria-label="IDANN. Injury Description Analysis Neural Network. Turning workplace incident reports into structured insights.">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.25" fill="#334155"/></pattern>
+  </defs>
+  <rect width="960" height="184" rx="18" fill="#0F172A"/>
+  <path fill="url(#grid)" d="M672 12h272v160H672z"/>
+  <g transform="translate(30 34)" stroke="#B69AFF" stroke-width="6" stroke-linejoin="round" fill="none">
+    <path d="M54 2L8 20v33q0 34 46 58 46-24 46-58V20Z"/>
+    <path d="M29 43l25 24 24-33M54 67v19" stroke-width="4"/>
+    <g fill="#B69AFF"><circle cx="29" cy="43" r="5"/><circle cx="54" cy="67" r="5"/><circle cx="78" cy="34" r="5"/><circle cx="54" cy="86" r="2"/></g>
+  </g>
+  <g font-family="Inter,Segoe UI,Arial,sans-serif">
+    <text x="164" y="77" fill="#F8FAFC" font-size="54" font-weight="800" letter-spacing="3">IDANN</text>
+    <text x="166" y="109" fill="#B69AFF" font-size="22" font-weight="600">Injury Description Analysis Neural Network</text>
+    <text x="166" y="144" fill="#CBD5E1" font-size="19">Turning workplace incident reports into structured insights</text>
+  </g>
+  <g stroke="#7061AD" stroke-width="2" fill="none"><path d="M755 42l68 50-68 50m0-50h68l73-50m-73 50 73 50"/></g>
+  <g fill="#C4B5FD"><circle cx="755" cy="42" r="6"/><circle cx="755" cy="92" r="6"/><circle cx="755" cy="142" r="6"/><circle cx="896" cy="142" r="6"/></g>
+  <path d="M755 142l68-50 73-50" stroke="#B69AFF" stroke-width="3" fill="none"/>
+  <g fill="#B69AFF"><circle cx="755" cy="142" r="6"/><circle cx="823" cy="92" r="9"/><circle cx="896" cy="42" r="7"/></g>
+</svg>
