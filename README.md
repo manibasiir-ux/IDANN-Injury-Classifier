@@ -64,6 +64,6 @@ Open [the notebook](notebooks/injury_coder.ipynb) and select the project environ
 
 ## Authorship and license
 
-Mani Basir wrote the TensorFlow/Keras pipeline, CNN, training, evaluation, export and prediction logic with AI-assisted review and debugging. AI assistance also covered data preparation, the classical baseline, data checks, Gradio integration, packaging and documentation.
+I wrote the TensorFlow/Keras pipeline, CNN, training, evaluation, export and prediction logic. AI assistance covered data preparation, the classical baseline, data checks, Gradio integration, packaging and documentation.
 
 Project code is available under the [MIT License](LICENSE). OSHA is the source of the incident reports. The raw and processed datasets and model weights are distributed separately from this repository.
